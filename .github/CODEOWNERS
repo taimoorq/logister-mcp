@@ -1,0 +1,4 @@
+# Branch protection should require CODEOWNER review on `main`.
+# Keep this aligned with reviewer accounts that have write access.
+
+* @taimoorq @eldwicksoftware

@@ -1,0 +1,42 @@
+{
+  "name": "logister-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Model Context Protocol server that lets AI tools read Logister project telemetry.",
+  "type": "module",
+  "bin": {
+    "logister-mcp": "bin/logister-mcp.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "audit": "npm audit --audit-level=low",
+    "check": "npm run audit && npm test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taimoorq/logister-mcp.git"
+  },
+  "keywords": [
+    "logister",
+    "mcp",
+    "model-context-protocol",
+    "observability",
+    "errors"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "zod": "^4.2.0"
+  }
+}
