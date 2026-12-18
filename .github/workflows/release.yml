@@ -60,7 +60,7 @@ jobs:
             --tag-ref "refs/tags/${RELEASE_TAG}" \
             --expected-tag "$expected_tag" \
             --main-ref "$main_ref"
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run check:version -- --tag-required
       - name: Refuse a private package or a dependency that is not a registry range
         run: node scripts/check-publishable.mjs
@@ -103,13 +103,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.package.outputs.tag }}
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Install trusted-publishing npm
-        run: npm install --global npm@11.19.0
+        run: npm install --global --ignore-scripts npm@11.19.0
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: logister-mcp-release
@@ -244,6 +245,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.package.outputs.tag }}
+          persist-credentials: false
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: logister-mcp-release
