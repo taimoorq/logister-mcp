@@ -1,7 +1,6 @@
 {
   "name": "logister-mcp",
   "version": "0.1.0",
-  "private": true,
   "description": "Read-only Model Context Protocol server for Logister issues, events, traces, monitors, deployments and metrics.",
   "type": "module",
   "bin": {
