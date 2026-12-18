@@ -11,10 +11,8 @@ private endpoints, or exploit details.
 
 ## Status
 
-Pre-release. All 18 read-only tools work and are tested, but the package is
-not on npm yet and is marked `private` so it cannot be published by accident.
-Until `logister-cli` 1.4.0 is released, this package depends on that version by
-commit.
+Version 0.1.0 is the first release. It has 18 read-only tools and none that
+change anything.
 
 ## How it works
 
@@ -33,7 +31,11 @@ commit.
 Requires Node.js 22 or newer and a Logister server that supports the Logister
 CLI.
 
-1. Sign in once with the Logister CLI:
+1. Install the Logister CLI, 1.4.0 or newer, and sign in once:
+
+   ```bash
+   npm install -g logister-cli
+   ```
 
    ```bash
    logister auth login --host https://logister.example.com --project my-app
@@ -45,18 +47,11 @@ CLI.
 
 ## Add it to an MCP client
 
-Until the first npm release, run it from a checkout:
+Your client starts the server with `npx`, which downloads the package the
+first time. For Claude Code:
 
 ```bash
-git clone https://github.com/taimoorq/logister-mcp.git
-cd logister-mcp
-npm ci
-```
-
-Then point your client at `bin/logister-mcp.js`. For Claude Code:
-
-```bash
-claude mcp add logister -- node /absolute/path/to/logister-mcp/bin/logister-mcp.js
+claude mcp add logister -- npx -y logister-mcp
 ```
 
 For clients configured with JSON, such as Claude Desktop and Cursor:
@@ -65,14 +60,15 @@ For clients configured with JSON, such as Claude Desktop and Cursor:
 {
   "mcpServers": {
     "logister": {
-      "command": "node",
-      "args": ["/absolute/path/to/logister-mcp/bin/logister-mcp.js", "--project", "my-app"]
+      "command": "npx",
+      "args": ["-y", "logister-mcp", "--project", "my-app"]
     }
   }
 }
 ```
 
-After the first release the command becomes `npx -y logister-mcp`.
+To install it once instead, run `npm install -g logister-mcp` and use
+`logister-mcp` as the command.
 
 ## Tools
 
@@ -189,6 +185,9 @@ limits.
 `npm run smoke:pack` packs the package, installs it into an empty directory and
 talks to the installed binary. Releases are described in
 [docs/releasing.md](docs/releasing.md).
+
+To try a checkout in your MCP client, use `node` as the command and the
+absolute path of `bin/logister-mcp.js` as its first argument.
 
 ## License
 
