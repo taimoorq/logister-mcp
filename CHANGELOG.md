@@ -24,4 +24,8 @@
   untrusted input.
 - stdio server built on `@modelcontextprotocol/server` that answers both the
   2026-07-28 stateless revision and the older `initialize` handshake.
+- Add release workflows: a tag on `main` publishes the tested tarball to npm
+  with provenance and then creates the GitHub release. A package that is
+  private, or that depends on something other than a registry version, is
+  refused.
 - The package is `private` and unpublished.
