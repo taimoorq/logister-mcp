@@ -57,8 +57,9 @@ This repository is intended to be public. Treat every file as publishable.
   feature map.
 - `logister-cli` owns the API client, credential store, origin rules, input
   validation and redaction. Use its library entry point instead of copying
-  them. Until `logister-cli` 1.4.0 is on npm the dependency is pinned to a
-  commit tarball; switch it to a version range after that release.
+  them. It is an npm dependency with a version range. Raise the range when
+  this package needs a newer library; never point it at a URL, a git reference
+  or a local path.
 
 ## Tests
 
@@ -95,8 +96,8 @@ anything under `bin/`.
 - [docs/releasing.md](docs/releasing.md) is the procedure. A release is a
   `vX.Y.Z` tag on `main`; `release.yml` publishes from the tag only.
 - Agents prepare release pull requests. Tagging, approving the `npm-publish`
-  environment, removing `"private": true` for the first release and changing
-  repository settings are the repository owner's steps.
+  environment and changing repository settings are the repository owner's
+  steps.
 - `scripts/check-publishable.mjs` refuses a private package and any dependency
   that is not a registry version range. Do not weaken it to get a release out.
 - `release-from-main.yml` watches exactly the shipped files: the `files`

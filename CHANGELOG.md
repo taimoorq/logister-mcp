@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.1.0 - 2026-12-18
+
+First public release.
 
 - Add 18 read-only tools: `whoami`, `list_projects`, `get_project_overview`,
   `search_issues`, `get_issue`, `get_issue_context`, `search_events`,
@@ -28,4 +30,5 @@
   with provenance and then creates the GitHub release. A package that is
   private, or that depends on something other than a registry version, is
   refused.
-- The package is `private` and unpublished.
+- Install from npm with `npx -y logister-mcp`. The package needs Node.js 22 or
+  newer and depends on `logister-cli` 1.4.0 or newer.

@@ -39,9 +39,8 @@ In one pull request:
 
 1. Depend on a published `logister-cli` version range. A dependency given as a
    URL, a git reference or a local path cannot be released.
-2. Remove `"private": true` from `package.json` if it is still there.
-3. Set the version in `package.json` and `package-lock.json`.
-4. Move the changelog notes under a `## vX.Y.Z - YYYY-MM-DD` heading.
+2. Set the version in `package.json` and `package-lock.json`.
+3. Move the changelog notes under a `## vX.Y.Z - YYYY-MM-DD` heading.
 
 Check it before asking for review:
 

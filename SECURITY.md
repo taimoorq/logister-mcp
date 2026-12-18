@@ -2,8 +2,7 @@
 
 ## Supported Versions
 
-`logister-mcp` has no public release yet. After the first release, security
-fixes will target the latest released version.
+Security fixes target the latest released version.
 
 ## Reporting A Vulnerability
 

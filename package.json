@@ -1,7 +1,6 @@
 {
   "name": "logister-mcp",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Read-only Model Context Protocol server for Logister issues, events, traces, monitors, deployments and metrics.",
   "type": "module",
   "bin": {
@@ -40,7 +39,7 @@
   ],
   "dependencies": {
     "@modelcontextprotocol/server": "2.5.0",
-    "logister-cli": "https://codeload.github.com/taimoorq/logister-cli/tar.gz/7043198d7324fb2c1b21016317276cf55d50b2e8",
+    "logister-cli": "^1.4.0",
     "zod": "^4.2.0"
   }
 }
