@@ -25,8 +25,13 @@ export function statelessMeta(protocolVersion = "2026-07-28") {
 
 // Runs a server script, sends each message in order, waits for the response to
 // every message that has an id, then closes stdin and waits for the exit.
-export async function runSession(script, messages, { env = {} } = {}) {
-  const child = spawn(process.execPath, [script], { env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "pipe"] });
+//
+// A function in `messages` is awaited in place, to change the world between
+// two requests. `inheritEnv: false` starts the server with only PATH and
+// `env`, so nothing from the developer's shell reaches it.
+export async function runSession(script, messages, { env = {}, args = [], inheritEnv = true } = {}) {
+  const childEnv = inheritEnv ? { ...process.env, ...env } : { PATH: process.env.PATH, ...env };
+  const child = spawn(process.execPath, [script, ...args], { env: childEnv, stdio: ["pipe", "pipe", "pipe"] });
   const lines = [];
   const responses = new Map();
   const waiters = new Map();
@@ -58,6 +63,10 @@ export async function runSession(script, messages, { env = {} } = {}) {
 
   try {
     for (const message of messages) {
+      if (typeof message === "function") {
+        await message();
+        continue;
+      }
       child.stdin.write(`${JSON.stringify(message)}\n`);
       if (message.id === undefined || responses.has(message.id)) continue;
       await withTimeout(
