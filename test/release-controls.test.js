@@ -266,6 +266,73 @@ test("every action and reusable workflow is pinned to a full commit SHA", () => 
   }
 });
 
+test("workflows pass values to scripts through the environment, never by expansion", () => {
+  for (const name of readdirSync(WORKFLOWS)) {
+    for (const script of runScripts(workflow(name))) {
+      assert.doesNotMatch(script.text, /\$\{\{/, `${name} line ${script.line}: use an env entry instead`);
+    }
+  }
+});
+
+test("workflow installs skip dependency lifecycle scripts", () => {
+  let installs = 0;
+  for (const name of readdirSync(WORKFLOWS)) {
+    for (const script of runScripts(workflow(name))) {
+      for (const command of script.text.split("\n").filter((line) => /\bnpm (ci|install|i)\b/.test(line))) {
+        installs += 1;
+        assert.match(command, /--ignore-scripts/, `${name} line ${script.line}: ${command.trim()}`);
+      }
+    }
+  }
+  assert.ok(installs >= 3);
+});
+
+test("a checkout keeps its token only in a job that runs git afterwards", () => {
+  let checkouts = 0;
+  for (const name of readdirSync(WORKFLOWS)) {
+    for (const job of workflowJobs(workflow(name))) {
+      if (!/uses: actions\/checkout@/.test(job.text)) continue;
+      checkouts += 1;
+      const keepsToken = !/persist-credentials: false/.test(job.text);
+      const runsGit = runScripts(job.text).some((script) => /\bgit (fetch|ls-remote|pull|push)\b/.test(script.text));
+      assert.equal(keepsToken, runsGit, `${name} job ${job.name}`);
+    }
+  }
+  assert.ok(checkouts >= 5);
+});
+
+// The `run:` scripts of a workflow, single-line or block, with their first line number.
+function runScripts(text) {
+  const lines = text.split("\n");
+  const scripts = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = /^(\s*)(?:-\s+)?run:\s*(.*)$/.exec(lines[index]);
+    if (!match) continue;
+    const keyIndent = lines[index].indexOf("run:");
+    if (!/^[|>][-+]?\s*$/.test(match[2])) {
+      scripts.push({ line: index + 1, text: match[2] });
+      continue;
+    }
+    const body = [];
+    while (index + 1 < lines.length && (lines[index + 1].trim() === "" || lines[index + 1].search(/\S/) > keyIndent)) {
+      index += 1;
+      body.push(lines[index]);
+    }
+    scripts.push({ line: index + 1 - body.length, text: body.join("\n") });
+  }
+  return scripts;
+}
+
+// The jobs of a workflow, each with its name and its own text.
+function workflowJobs(text) {
+  const body = text.slice(text.search(/^jobs:\s*$/m));
+  const headers = [...body.matchAll(/^ {2}([A-Za-z0-9_-]+):\s*$/gm)];
+  return headers.map((header, position) => ({
+    name: header[1],
+    text: body.slice(header.index, headers[position + 1]?.index ?? body.length)
+  }));
+}
+
 function git(cwd, ...args) {
   execFileSync("git", args, { cwd, stdio: "ignore" });
 }

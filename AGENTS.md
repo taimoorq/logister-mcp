@@ -90,6 +90,10 @@ anything under `bin/`.
   deliberately and rerun the protocol tests.
 - Keep CI aligned with `engines.node`; it covers Node 22, 24 and 26.
 - Pin GitHub Actions to full commit SHAs with a readable version comment.
+- In workflows, pass values to `run:` scripts through `env`, never as `${{ }}`
+  inside the script; add `--ignore-scripts` to every `npm ci` and
+  `npm install`; and set `persist-credentials: false` on a checkout unless the
+  job runs git afterwards. `test/release-controls.test.js` checks all three.
 
 ## Release
 
