@@ -37,7 +37,7 @@
   ],
   "dependencies": {
     "@modelcontextprotocol/server": "2.5.0",
-    "logister-cli": "https://codeload.github.com/taimoorq/logister-cli/tar.gz/10ba2ac26cde7baff88fa6f1aa1f72cd23132f80",
+    "logister-cli": "https://codeload.github.com/taimoorq/logister-cli/tar.gz/7043198d7324fb2c1b21016317276cf55d50b2e8",
     "zod": "^4.2.0"
   }
 }

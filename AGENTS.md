@@ -60,6 +60,14 @@ This repository is intended to be public. Treat every file as publishable.
   them. Until `logister-cli` 1.4.0 is on npm the dependency is pinned to a
   commit tarball; switch it to a version range after that release.
 
+## Tests
+
+- A test must never reach the Logister sign-in of whoever runs it. Start
+  servers through `runSession`, which passes only PATH, `ISOLATED_ENV` and
+  the variables the test names. For in-process readers, pass the fixture's
+  `env()`. Never call `createReader` or `createConnection` with the default
+  environment in a test.
+
 ## Verification
 
 Before handing work back:

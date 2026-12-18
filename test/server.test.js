@@ -23,7 +23,7 @@ async function withServer(fixtureOptions, messages, { env = {}, args = [] } = {}
   const logister = await startLogister(fixtureOptions);
   try {
     const steps = typeof messages === "function" ? messages(logister) : messages;
-    const session = await runSession(BIN, [...handshake("2025-11-25"), ...steps], { env: logister.env(env), args, inheritEnv: false });
+    const session = await runSession(BIN, [...handshake("2025-11-25"), ...steps], { env: logister.env(env), args });
     return { session, logister };
   } finally {
     await logister.close();
@@ -230,7 +230,7 @@ test("serves a stateless 2026-07-28 client", async () => {
       { jsonrpc: "2.0", id: "discover", method: "server/discover", params: { _meta } },
       { jsonrpc: "2.0", id: "list", method: "tools/list", params: { _meta } },
       { jsonrpc: "2.0", id: "projects", method: "tools/call", params: { name: "list_projects", arguments: { limit: 5 }, _meta } }
-    ], { env: logister.env(), inheritEnv: false });
+    ], { env: logister.env() });
 
     assert.ok(result(session, "discover").supportedVersions.includes("2026-07-28"));
     assert.deepEqual(toolNames(session), ALL_TOOLS);
@@ -282,11 +282,11 @@ test("asks for a project when none is saved or passed", async () => {
 });
 
 test("--version and --help print and exit without serving", async () => {
-  const version = await runSession(BIN, [], { args: ["--version"], inheritEnv: false });
+  const version = await runSession(BIN, [], { args: ["--version"] });
   assert.deepEqual(version.lines, [packageInfo.version]);
   assert.equal(version.exit.code, 0);
 
-  const unknown = await runSession(BIN, [], { args: ["--token", "x"], inheritEnv: false });
+  const unknown = await runSession(BIN, [], { args: ["--token", "x"] });
   assert.deepEqual(unknown.lines, []);
   assert.match(unknown.stderr, /Unknown argument: --token/);
   assert.equal(unknown.exit.code, 2);

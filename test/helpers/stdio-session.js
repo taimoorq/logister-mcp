@@ -1,9 +1,19 @@
 import { spawn } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const RESPONSE_TIMEOUT_MS = 5_000;
 const EXIT_TIMEOUT_MS = 5_000;
 
 const CLIENT_INFO = Object.freeze({ name: "logister-mcp-tests", version: "0.0.0" });
+
+// A server started by a test must never see the Logister sign-in of whoever
+// runs the tests: it would read their profile and call their real server.
+// Every test server gets a config path that does not exist and no Keychain.
+export const ISOLATED_ENV = Object.freeze({
+  LOGISTER_CONFIG: join(tmpdir(), "logister-mcp-tests-no-such-dir", "config.json"),
+  LOGISTER_DISABLE_KEYCHAIN: "1"
+});
 
 // Opening messages for a client that uses the initialize handshake
 // (protocol revisions 2025-11-25 and earlier).
@@ -27,10 +37,10 @@ export function statelessMeta(protocolVersion = "2026-07-28") {
 // every message that has an id, then closes stdin and waits for the exit.
 //
 // A function in `messages` is awaited in place, to change the world between
-// two requests. `inheritEnv: false` starts the server with only PATH and
-// `env`, so nothing from the developer's shell reaches it.
-export async function runSession(script, messages, { env = {}, args = [], inheritEnv = true } = {}) {
-  const childEnv = inheritEnv ? { ...process.env, ...env } : { PATH: process.env.PATH, ...env };
+// two requests. The server starts with PATH, ISOLATED_ENV and `env` only, so
+// nothing from the developer's shell or saved sign-in reaches it.
+export async function runSession(script, messages, { env = {}, args = [] } = {}) {
+  const childEnv = { PATH: process.env.PATH, ...ISOLATED_ENV, ...env };
   const child = spawn(process.execPath, [script, ...args], { env: childEnv, stdio: ["pipe", "pipe", "pipe"] });
   const lines = [];
   const responses = new Map();
