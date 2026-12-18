@@ -75,7 +75,12 @@ Before handing work back:
 ```bash
 npm test
 npm run check
+npm run smoke:pack
 ```
+
+`npm run smoke:pack` installs the packed package into an empty directory and
+talks to its binary; run it after changing `files`, `bin`, dependencies or
+anything under `bin/`.
 
 ## Dependency Maintenance
 
@@ -87,6 +92,16 @@ npm run check
 
 ## Release
 
-- The package stays `private` until the first release is prepared. Removing
-  that flag is a release decision for the repository owner.
+- [docs/releasing.md](docs/releasing.md) is the procedure. A release is a
+  `vX.Y.Z` tag on `main`; `release.yml` publishes from the tag only.
+- Agents prepare release pull requests. Tagging, approving the `npm-publish`
+  environment, removing `"private": true` for the first release and changing
+  repository settings are the repository owner's steps.
+- `scripts/check-publishable.mjs` refuses a private package and any dependency
+  that is not a registry version range. Do not weaken it to get a release out.
+- `release-from-main.yml` watches exactly the shipped files: the `files`
+  allowlist plus `package.json`. `test/release-controls.test.js` keeps the two
+  in step, and pins the guards in `release.yml`.
+- The release scripts under `scripts/` came from `logister-cli`. When a fix
+  lands in one repository, check whether the other needs it.
 - npm versions are immutable. Never reuse a published version.

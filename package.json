@@ -18,7 +18,10 @@
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
     "audit": "npm audit --audit-level=low",
-    "check": "npm run audit && npm test"
+    "check:version": "node scripts/check-version.mjs",
+    "check:publishable": "node scripts/check-publishable.mjs",
+    "smoke:pack": "node scripts/smoke-packed-tarball.mjs",
+    "check": "npm run audit && npm run check:version && npm test"
   },
   "engines": {
     "node": ">=22"
