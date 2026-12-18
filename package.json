@@ -2,7 +2,7 @@
   "name": "logister-mcp",
   "version": "0.0.0",
   "private": true,
-  "description": "Model Context Protocol server that lets AI tools read Logister project telemetry.",
+  "description": "Read-only Model Context Protocol server for Logister issues, events, traces, monitors, deployments and metrics.",
   "type": "module",
   "bin": {
     "logister-mcp": "bin/logister-mcp.js"
@@ -37,6 +37,7 @@
   ],
   "dependencies": {
     "@modelcontextprotocol/server": "2.5.0",
+    "logister-cli": "https://codeload.github.com/taimoorq/logister-cli/tar.gz/7043198d7324fb2c1b21016317276cf55d50b2e8",
     "zod": "^4.2.0"
   }
 }

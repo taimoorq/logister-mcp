@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
-import { handshake, runSession, statelessMeta } from "./helpers/stdio-session.js";
+import { ISOLATED_ENV, handshake, runSession, statelessMeta } from "./helpers/stdio-session.js";
 import { packageInfo } from "../src/version.js";
 
 const FIXTURE = fileURLToPath(new URL("./fixtures/fixture-server.js", import.meta.url));
 const BIN = fileURLToPath(new URL("../bin/logister-mcp.js", import.meta.url));
+const PROBE = fileURLToPath(new URL("./fixtures/environment-probe.js", import.meta.url));
 
 const listTools = { jsonrpc: "2.0", id: "list", method: "tools/list", params: {} };
 const call = (id, name, args = {}) => ({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } });
@@ -98,9 +99,31 @@ test("hides tools the server has not enabled or the token may not use", async ()
   assert.ok((await list(everything, ["errors:write"])).includes("update_issue_status"), "write token");
 });
 
-test("the packaged binary starts and shuts down cleanly", async () => {
-  const session = await runSession(BIN, handshake("2025-11-25"));
+test("the packaged binary starts and shuts down cleanly, without the developer's sign-in", async () => {
+  const session = await runSession(BIN, [
+    ...handshake("2025-11-25"),
+    { jsonrpc: "2.0", id: "who", method: "tools/call", params: { name: "whoami", arguments: {} } }
+  ]);
 
   assert.equal(session.responses.get("init").result.serverInfo.name, packageInfo.name);
+  // With a real profile in reach this would name that profile's server.
+  const who = session.responses.get("who").result.structuredContent;
+  assert.equal(who.connected, false);
+  assert.match(who.problem, /^No Logister server is configured/);
   assert.deepEqual(session.exit, { code: 0, signal: null });
+});
+
+test("test servers are started without the environment of whoever runs the tests", async () => {
+  const marker = "LOGISTER_MCP_TEST_LEAK_MARKER";
+  process.env[marker] = "1";
+  try {
+    const session = await runSession(PROBE, [{ jsonrpc: "2.0", id: "env", method: "probe" }]);
+    const seen = session.responses.get("env").result;
+    assert.equal(seen.names.includes(marker), false);
+    assert.equal(seen.names.includes("HOME"), false);
+    assert.equal(seen.logister_config, ISOLATED_ENV.LOGISTER_CONFIG);
+    assert.equal(seen.keychain_disabled, "1");
+  } finally {
+    delete process.env[marker];
+  }
 });

@@ -23,8 +23,12 @@ with exploit details, tokens, private telemetry, or customer payloads.
 ## Output Safety
 
 Tool results pass through server-side redaction and minimization, and
-sensitive-looking keys are redacted again locally. Redaction is a safety net,
-not a substitute for limiting which projects and scopes a token can reach.
+sensitive-looking keys and values are redacted again locally by the Logister
+CLI library. There is no option that turns this off. Redaction is a safety
+net, not a substitute for limiting which projects and scopes a token can reach.
+
+The access token is held by the Logister CLI library. This server cannot read
+it, does not accept it as an argument, and does not write it to its log.
 
 Telemetry returned by tools is untrusted input. It can contain text written by
 the users of a monitored application, including text intended to influence an

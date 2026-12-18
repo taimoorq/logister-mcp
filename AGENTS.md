@@ -16,34 +16,57 @@ This repository is intended to be public. Treat every file as publishable.
 - Never add an option that disables redaction.
 - Treat telemetry as untrusted input. Return it inside structured data fields;
   never copy it into tool descriptions, tool names or error text.
+- Do not import anything from `logister-cli` except its package entry point.
+  This package never holds the access token: `createReader` keeps it.
 
 ## Protocol
 
 - stdout is the protocol channel. Nothing may write to it; diagnostics go to
-  stderr. `test/protocol.test.js` enforces this.
+  stderr. `test/protocol.test.js` and `test/server.test.js` enforce this.
 - Start the server through `serve()` in `src/server.js`. It uses the SDK's
   `serveStdio`, which answers both the 2026-07-28 stateless revision and the
   older `initialize` handshake. Do not connect a `StdioServerTransport`
   directly; that serves the older era only.
-- The tool list may depend on the server's feature map and the token's scopes.
-  It must not change during a connection.
+- The tool list depends on the server's feature map and the token's scopes,
+  read once at startup in `src/app.js`. It does not change while the process
+  runs; `whoami` reports when a restart is needed.
+- `whoami` is always offered, so a user who is not signed in can see why.
 
 ## Tools
 
 - Every tool definition goes in `src/tools/` and must pass
   `assertToolDefinitions`: it is either marked `readOnlyHint: true`, or it
   requires a `:write` scope.
+- A telemetry tool is one row in `src/tools/catalog.js`: one read operation of
+  the CLI library, the scopes the Logister endpoint requires, and the
+  arguments it accepts. Input schemas are strict; an argument reaches the
+  library only if the row names it. Check the scopes against the endpoint's
+  `require_cli_scopes!` call in the `logister` repo.
+- Describe what a tool returns from the server's serializer, not from its
+  name. `test/tools.test.js` pins the request each tool sends.
 - `selectTools` decides what a session sees. It leaves out anything the server
   did not report as enabled and anything the token was not granted.
-- Bound every result. Prefer the server's pagination and token budget, and cap
-  what a single call can return.
+- Every result goes through `successResult` in `src/result.js`, which bounds
+  its size. Do not drop records from a paginated result: its `next_cursor`
+  already points past them.
+- Failures go through `errorResult`, which gives each a stable `kind`.
 
 ## Ecosystem Contract
 
 - The main `logister` Rails repo owns `docs/openapi.yaml` and the capability
   feature map.
-- `logister-cli` owns the API client, credential store, origin rules and
-  redaction. Use its published library entry points instead of copying them.
+- `logister-cli` owns the API client, credential store, origin rules, input
+  validation and redaction. Use its library entry point instead of copying
+  them. Until `logister-cli` 1.4.0 is on npm the dependency is pinned to a
+  commit tarball; switch it to a version range after that release.
+
+## Tests
+
+- A test must never reach the Logister sign-in of whoever runs it. Start
+  servers through `runSession`, which passes only PATH, `ISOLATED_ENV` and
+  the variables the test names. For in-process readers, pass the fixture's
+  `env()`. Never call `createReader` or `createConnection` with the default
+  environment in a test.
 
 ## Verification
 
