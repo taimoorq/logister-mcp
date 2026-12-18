@@ -26,3 +26,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: Install the packed package and talk to its binary
+        if: matrix.node-version == 24
+        run: npm run smoke:pack

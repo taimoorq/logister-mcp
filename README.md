@@ -186,6 +186,10 @@ eras, and has it read from a stand-in Logister API over HTTP. It covers the
 wire behavior, each tool's request, redaction, token secrecy and result size
 limits.
 
+`npm run smoke:pack` packs the package, installs it into an empty directory and
+talks to the installed binary. Releases are described in
+[docs/releasing.md](docs/releasing.md).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
