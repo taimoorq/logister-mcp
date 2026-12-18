@@ -225,6 +225,22 @@ test("Logister failures become tool errors the model can act on", async () => {
   });
 });
 
+test("tools whose endpoint covers only the last 24 hours by default say so", () => {
+  const tools = Object.fromEntries(buildTools({ connection: null }).map((tool) => [tool.name, tool]));
+  // An optional argument wraps the schema that carries the description.
+  const sinceText = (name) => {
+    let schema = tools[name].config.inputSchema.shape.since;
+    while (!schema.description && typeof schema.unwrap === "function") schema = schema.unwrap();
+    return schema.description;
+  };
+  for (const name of ["get_project_overview", "search_events", "search_traces", "get_trace"]) {
+    assert.match(tools[name].config.description, /last 24 hours/, `${name} description`);
+    assert.match(sinceText(name), /Default: 24 hours ago/, `${name} since`);
+  }
+  // Deployments have no default range on the server.
+  assert.doesNotMatch(sinceText("list_deployments"), /Default/);
+});
+
 test("related requests explain a not-found answer, which also means the feature is off for the project", async () => {
   await withTools({
     routes: { [`/api/v1/cli/projects/api/events/${UUID}/correlations`]: () => ({ status: 404, body: { code: "not_found", message: "Not found" } }) }

@@ -128,6 +128,9 @@ There is no token argument and no way to turn redaction off.
 - **Redaction.** The Logister server minimizes and redacts what it returns, and
   the CLI library masks sensitive-looking keys and values again. Masked values
   read `[REDACTED]`.
+- **Time range.** Event, trace and overview tools cover the last 24 hours
+  unless `since` is given, and at most 90 days. An empty event search usually
+  means nothing in that range, not nothing at all.
 - **Pages.** List tools return one page, 20 records by default and at most 100.
   Pass the result's `next_cursor` as `cursor` for the next page.
 - **Size.** A result over the size limit has its long text values and long

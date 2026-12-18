@@ -16,6 +16,8 @@
 - Bound every result: long values are shortened and marked with `_truncated`;
   records of a page are never dropped.
 - Return failures as tool errors with a stable `kind` and a next step.
+- Say in each event, trace and overview tool that it covers the last 24 hours
+  unless `since` is set.
 - Accept `--profile`, `--project` and `--host`. There is no token argument and
   no way to turn redaction off.
 - Send server instructions and tool descriptions that mark telemetry as

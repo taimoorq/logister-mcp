@@ -20,6 +20,9 @@ const project = text(255, "Project UUID or slug. Defaults to the project saved i
 const limit = z.number().int().min(1).max(100).describe(`Records per page, 1 to 100. Default ${DEFAULT_PAGE_SIZE}.`);
 const cursor = text(8192, "The next_cursor value from the previous page, to fetch the following page.");
 const since = text(64, "Start of the time range: an ISO 8601 timestamp, or a span back from now such as 30m, 24h, 7d or 2w.");
+// Events, traces and the project overview cover the last 24 hours when no
+// start is given, and at most 90 days (the server's `cli_time_range`).
+const recentSince = text(64, "Start of the time range: an ISO 8601 timestamp, or a span back from now such as 30m, 24h, 7d or 2w. Default: 24 hours ago. A range can cover at most 90 days.");
 const until = text(64, "End of the time range as an ISO 8601 timestamp.");
 const environment = text(100, "Only records from this environment, such as production.");
 const release = text(200, "Only records from this release.");
@@ -48,8 +51,8 @@ const TOOLS = [
     title: "Get project overview",
     read: ["overview", "default"],
     scopes: ["projects:read", "project_summary:read"],
-    description: "Summarize one project over a time range: event counts by type, issue counts by status and the latest event. A good first call for \"how is this app doing?\".",
-    args: { project: [project], since: [since], until: [until] }
+    description: "Summarize one project over a time range, the last 24 hours unless `since` is set: event counts by type, issue counts by status and the latest event. A good first call for \"how is this app doing?\".",
+    args: { project: [project], since: [recentSince], until: [until] }
   },
   {
     name: "search_issues",
@@ -97,7 +100,7 @@ const TOOLS = [
     title: "Search events",
     read: ["events", "list"],
     scopes: ["events:read"],
-    description: "Search a project's events: errors, logs, transactions, metrics and check-ins. Each result is a summary with message, level, release, trace and request identifiers, duration and status. Filter by type, level, status, text, trace or request identifier and time range. Set type to log to read logs, or to transaction for request timings. Follow with get_event for one event's full context.",
+    description: "Search a project's events: errors, logs, transactions, metrics and check-ins. Each result is a summary with message, level, release, trace and request identifiers, duration and status. Filter by type, level, status, text, trace or request identifier and time range. Only the last 24 hours are searched unless `since` is set, so an empty result does not mean there are no older events. Set type to log to read logs, or to transaction for request timings. Follow with get_event for one event's full context.",
     args: {
       project: [project],
       type: [z.enum(["error", "log", "transaction", "metric", "check_in", "all"]).describe("Kind of event. Default all.")],
@@ -109,7 +112,7 @@ const TOOLS = [
       trace_id: [text(200, "Only events that belong to this trace."), "traceId"],
       request_id: [text(200, "Only events recorded for this request."), "requestId"],
       min_duration_ms: [minDuration, "minDurationMs"],
-      since: [since],
+      since: [recentSince],
       until: [until],
       limit: [limit],
       cursor: [cursor]
@@ -143,7 +146,7 @@ const TOOLS = [
     title: "Search traces",
     read: ["traces", "list"],
     scopes: ["traces:read"],
-    description: "List a project's traces (a request or job from start to finish) with service, operation, status, duration and start time. Filter by service, operation, status, minimum duration and time range to find slow or failing requests.",
+    description: "List a project's traces (a request or job from start to finish) with service, operation, status, duration and start time. Filter by service, operation, status, minimum duration and time range to find slow or failing requests. Only the last 24 hours are listed unless `since` is set.",
     args: {
       project: [project],
       service: [text(200, "Only traces from this service.")],
@@ -153,7 +156,7 @@ const TOOLS = [
       release: [release],
       query: [text(200, "Text to match in the trace's operation or attributes.")],
       min_duration_ms: [minDuration, "minDurationMs"],
-      since: [since],
+      since: [recentSince],
       until: [until],
       limit: [limit],
       cursor: [cursor]
@@ -165,8 +168,8 @@ const TOOLS = [
     read: ["traces", "show"],
     scopes: ["traces:read"],
     id: ["trace_id", z.string().regex(/^[A-Za-z0-9._:-]{1,128}$/, "must be a trace identifier").describe("Trace identifier, as returned by search_traces or found on an event.")],
-    description: "Get one trace's spans: each step's name, operation, parent span, status, duration and start and end times. `truncated` in the result means not every span was returned.",
-    args: { project: [project], since: [since], until: [until] }
+    description: "Get one trace's spans: each step's name, operation, parent span, status, duration and start and end times. `truncated` in the result means not every span was returned. Only the last 24 hours are looked in unless `since` is set.",
+    args: { project: [project], since: [recentSince], until: [until] }
   },
   {
     name: "list_monitors",
