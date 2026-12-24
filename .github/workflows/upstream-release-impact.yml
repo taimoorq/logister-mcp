@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   validate:
-    uses: taimoorq/logister/.github/workflows/addon-impact-check.yml@0ba66f34b389c94370d1427caf323919e3c37bc1 # Rails 4.1.3; verified production release
+    uses: taimoorq/logister/.github/workflows/addon-impact-check.yml@ce2534caa981e92c56eb0f6c81b0d61f438c3aef # Rails 4.1.3; verified production release
     with:
       component: ${{ github.event.client_payload.component }}
       backend_version: ${{ github.event.client_payload.backend_version }}
