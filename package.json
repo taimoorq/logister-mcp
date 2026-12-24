@@ -38,7 +38,7 @@
     "errors"
   ],
   "dependencies": {
-    "@modelcontextprotocol/server": "2.5.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "logister-cli": "^1.4.0",
     "zod": "^4.2.0"
   }
